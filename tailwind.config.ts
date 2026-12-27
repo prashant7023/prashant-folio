@@ -2,31 +2,29 @@ import type { Config } from "tailwindcss";
 
 const config: Config = {
   content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       fontFamily: {
-        kumbhSans: ["Kumbh Sans", "sans-serif"],
+        sans: ["var(--font-kumbh)", "sans-serif"],
+        display: ["var(--font-syne)", "sans-serif"],
       },
-      backgroundImage: {
-        // "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "image-radial":
-          "radial-gradient(circle, #E3D3BE 0%, #E3D6C5 74%, #DDCCB8 100%)",
-
-        "icon-radial":
-          "radial-gradient(circle, rgba(217, 217, 217, 0.07) 0%, rgba(217, 217, 217, 0.19) 100%)",
-
-        "translucent-gradient":
-          "linear-gradient(to-right, #d9d9d91f 0%, #7373731f 100%)",
-
-        "gradient-conic":
-          "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
+      colors: {
+        ink: "#07111a",
+        surface: "#0e1c29",
+        raised: "#162837",
+        line: "#223747",
+        fg: "#f1f5f8",
+        muted: "#a8b8c5",
+        sand: "#e3d3be",
       },
-      screens: {
-        smm: "435px",
+      borderRadius: {
+        card: "20px",
+      },
+      transitionTimingFunction: {
+        out: "cubic-bezier(0.23, 1, 0.32, 1)",
       },
     },
   },

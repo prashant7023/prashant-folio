@@ -1,119 +1,110 @@
-import React, { useEffect } from "react";
-import Link from "next/link";
-import { Syne } from "next/font/google";
-import { useView } from "@/contexts/ViewContext";
-import { useInView } from "react-intersection-observer";
-import AnimatedBody from "../ui/AnimatedBody";
-import AnimatedTitle from "../ui/AnimatedTitle";
+import { PiArrowUpRight } from "react-icons/pi";
+import { SiCodechef, SiCodeforces, SiLeetcode } from "react-icons/si";
+import {
+  about,
+  achievements,
+  codingProfiles,
+  education,
+  profile,
+  skills,
+} from "@/data/portfolio";
+import Section from "../ui/Section";
 
-const syne = Syne({ subsets: ["latin"] });
+const icons = {
+  LeetCode: SiLeetcode,
+  CodeChef: SiCodechef,
+  Codeforces: SiCodeforces,
+};
 
 export default function About() {
-  const { setSectionInView } = useView();
-
-  const { ref, inView } = useInView({
-    threshold: 0.2,
-    rootMargin: "-100px 0px",
-  });
-  const AnimatedBody: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => {
-    return <div className={className}>{children}</div>; // Use <div> instead of <p>
-  };
-
-
-  useEffect(() => {
-    if (inView) setSectionInView("about");
-  }, [inView, setSectionInView]);
-
   return (
-    <section ref={ref} className="pt-24 md:pt-[150px]" id="about">
-      <AnimatedTitle
-        wordSpace={"mr-[14px]"}
-        charSpace={"mr-[0.001em]"}
-        className={`uppercase ${syne.className} antialiased text-2xl md:text-4xl xl:text-5xl font-bold opacity-80`}
-      >
-        About & Skills
-      </AnimatedTitle>
+    <Section id="about" className="shell pt-28 md:pt-40">
+      <h2 className="section-title">About & skills</h2>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[8.5fr_3.5fr] gap-8 mt-6">
-        <div className="grid grid-cols-1 antialiased gap-6 text-white/80 text-xl md:text-2xl">
-          <AnimatedBody className="leading-[34px] md:leading-[39px]">
-            My passion lies in creating strong business solutions that aid
-            business growth. Whether it&apos;s a website to boost brand
-            publicity or software solutions that streamline otherwise manual
-            processes. From writing my first lines of code back in late 2023 to this point
-            I have continually refined my development skills overtime.
-          </AnimatedBody>
-          <AnimatedBody className="leading-[34px] md:leading-[39px]">
-          Apart from development, I am deeply passionate about competitive programming.
-          Here are my some profile:
-            <div className="mt-3 space-y-2 text-blue-500">
-              <div>
-                🔹 <Link href="https://leetcode.com/u/prashant7023/" className="underline" target="_blank">LeetCode</Link> (Problem Solving & DSA)
-              </div>
-              <div>
-                🔹 <Link href="https://www.codechef.com/users/prashantsh7023" className="underline" target="_blank" >CodeChef</Link> (Rated Competitive Programmer)
-              </div>
-              <div>
-                🔹 <Link href="https://codeforces.com/profile/prashant7023" className="underline" target="_blank" >Codeforces</Link> (Algorithmic Challenges)
-              </div>
-            </div>
-          </AnimatedBody>
-          <AnimatedBody className="inline leading-[34px] md:leading-[39px]">
-            Each challenge is unique so I ensure that I learn and grow through
-            each one. Wanna learn
-            more? Here&apos;s <br className="hidden md:block" />
-            <Link
-              className="underline text-blue-600"
-              href={
-                "https://drive.google.com/file/d/1sbpl00i7NAtSdmmbiZkFC2CQFvhLL1gN/view?usp=sharing"
-              }
+      <div className="mt-10 grid gap-12 md:mt-14 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
+        <div className="flex max-w-[62ch] flex-col gap-6 text-xl leading-relaxed md:text-[1.375rem]">
+          {about.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          <p>
+            Want to learn more? Here&apos;s{" "}
+            <a
+              href={profile.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link"
             >
-              my Résumè
-            </Link>
+              my résumé
+            </a>
             .
-          </AnimatedBody>
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4">
-          <div>
-            <AnimatedTitle
-              wordSpace={"mr-[0.5ch]"}
-              charSpace={"mr-[0.001em]"}
-              className="font-bold antialiased text-xl md:text-2xl mb-2"
-            >
-              Full Stack Development
-            </AnimatedTitle>
-            <AnimatedBody className="text-white/60 text-base md:text-xl leading-8">
-              JavaScript, React.js, Next.js, TypeScript, Node.js, Express.js, Flask,
-              Firebase, MongoDB, HTML5, Git/GitHub, AWS, Jenkins, SQL, PostgreSQL, Linux, GCP, Langchain, Tensorflow.
-            </AnimatedBody>
+        <ul className="flex flex-col gap-3">
+          {codingProfiles.map(({ site, note, href }) => {
+            const Icon = icons[site];
+            return (
+              <li key={site}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-blobity-radius="24"
+                  className="flex items-center gap-5 rounded-card bg-surface p-5 transition-colors duration-150 hover:bg-raised"
+                >
+                  <Icon aria-hidden className="shrink-0 text-3xl text-sand" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-lg font-semibold">{site}</span>
+                    <span className="block text-muted">{note}</span>
+                  </span>
+                  <PiArrowUpRight
+                    aria-hidden
+                    className="shrink-0 text-xl text-muted"
+                  />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <dl className="mt-16 grid gap-x-10 gap-y-10 border-t border-line pt-12 sm:grid-cols-2 md:mt-20 lg:grid-cols-3">
+        {skills.map(({ group, items }) => (
+          <div key={group}>
+            <dt className="font-display text-xl font-bold tracking-[-0.02em]">
+              {group}
+            </dt>
+            <dd className="mt-3 text-lg leading-relaxed text-muted">
+              {items.join(", ")}
+            </dd>
           </div>
-          <div>
-            <AnimatedTitle
-              wordSpace={"mr-[0.5ch]"}
-              charSpace={"mr-[0.001em]"}
-              className="font-bold antialiased text-xl md:text-2xl mb-2"
-            >
-              Programming Languages
-            </AnimatedTitle>
-            <AnimatedBody className="text-white/60 text-base md:text-xl leading-8">
-              C++, JavaScript, Python, Java, Go Lang, C.
-            </AnimatedBody>
-          </div>
-          <div>
-            <AnimatedTitle
-              wordSpace={"mr-[0.5ch]"}
-              charSpace={"mr-[0.001em]"}
-              className="font-bold antialiased text-xl md:text-2xl mb-2"
-            >
-              Design Tools
-            </AnimatedTitle>
-            <AnimatedBody className="text-white/60 text-base md:text-xl leading-8">
-              Figma, Framer, Canva, UI Design, Prototyping.
-            </AnimatedBody>
-          </div>
+        ))}
+      </dl>
+
+      <div className="mt-16 grid gap-6 md:mt-20 lg:grid-cols-[1.6fr_1fr] lg:gap-8">
+        <div className="rounded-card bg-surface p-6 sm:p-9">
+          <h3 className="font-display text-2xl font-bold tracking-[-0.02em]">
+            Achievements
+          </h3>
+          <ul className="mt-6 flex flex-col gap-6">
+            {achievements.map(({ title, result }) => (
+              <li key={title}>
+                <p className="text-lg font-semibold">{title}</p>
+                <p className="mt-1 text-lg text-muted">{result}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-card bg-surface p-6 sm:p-9">
+          <h3 className="font-display text-2xl font-bold tracking-[-0.02em]">
+            Education
+          </h3>
+          <p className="mt-6 text-lg font-semibold">{education.school}</p>
+          <p className="mt-1 text-lg text-muted">{education.degree}</p>
+          <p className="mt-4 tabular-nums text-muted">{education.years}</p>
+          <p className="tabular-nums text-muted">{education.grade}</p>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

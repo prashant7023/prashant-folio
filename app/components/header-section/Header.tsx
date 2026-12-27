@@ -1,78 +1,116 @@
 "use client";
-import { useView } from "@/contexts/ViewContext";
-import { Icon } from "@iconify/react/dist/iconify.js";
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import MobileMenu from "./MobileMenu";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { PiList, PiX } from "react-icons/pi";
+import { useView } from "@/contexts/ViewContext";
+import SocialLinks from "../ui/SocialLinks";
+import useLiquidGlass from "../ui/useLiquidGlass";
+
+const nav = [
+  { id: "home", label: "Home" },
+  { id: "work", label: "Work" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
+];
 
 export default function Header() {
   const { sectionInView } = useView();
-  const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Which way the visitor moved to reach this section, for the underline.
+  const index = nav.findIndex(({ id }) => id === sectionInView);
+  const [last, setLast] = useState({ index, scroll: "down" });
+  if (last.index !== index) {
+    setLast({ index, scroll: index > last.index ? "down" : "up" });
+  }
+
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useLiquidGlass(barRef);
+  useLiquidGlass(menuRef);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenuOpen(false);
+      toggleRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  const links = nav.map(({ id, label }) => {
+    const active = sectionInView === id;
+    return (
+      <li key={id}>
+        <Link
+          href={`/#${id}`}
+          aria-current={active ? "location" : undefined}
+          onClick={() => setMenuOpen(false)}
+          data-blobity-radius="12"
+          className="flex h-11 items-center px-4 text-fg transition-colors duration-150 hover:text-sand lg:px-5"
+        >
+          <span className="nav-line" data-active={active}>
+            {label}
+          </span>
+        </Link>
+      </li>
+    );
+  });
 
   return (
-    <>
-      <div className="fixed max-w-[90%] xl:max-w-[1023px] w-full z-10 select-none">
-        <div className="flex justify-between items-center px-6 py-4 rounded-2xl bg-gradient-to-r from-[#d9d9d91f] to-[#7373731f] mt-4 sm:mt-8 std-backdrop-blur">
+    <header
+      data-scroll={last.scroll}
+      className="fixed inset-x-0 top-0 z-20 pt-3 sm:pt-5"
+    >
+      <div className="shell relative">
+        <div
+          ref={barRef}
+          className="glass relative flex h-16 items-center justify-between rounded-card pl-7 pr-3"
+        >
+          <Link
+            href="/#home"
+            className="font-display text-lg font-bold tracking-tight"
+          >
+            Console
+          </Link>
 
-          <div>Console</div>
-          <Icon
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="cursor-pointer flex sm:hidden text-2xl"
-            icon={`${menuOpen ? "gg:close" : "lucide:menu"}`}
-          />
+          <nav aria-label="Main" className="hidden md:block">
+            <ul className="flex gap-1">{links}</ul>
+          </nav>
 
-          <ul className="hidden sm:flex gap-8 lg:gap-12 text-white/25">
-            <Link
-              href="#home"
-              className={`${sectionInView === "home" && "text-white"} `}
-            >
-              Home
-            </Link>
-            <Link
-              href="#work"
-              className={`${sectionInView === "work" && "text-white"} `}
-            >
-              Work
-            </Link>
-            <Link
-              href="#about"
-              className={`${sectionInView === "about" && "text-white"} `}
-            >
-              About
-            </Link>
-            <Link
-              href="#contact"
-              className={`${sectionInView === "contact" && "text-white"} `}
-            >
-              Contact
-            </Link>
-          </ul>
-          <div className="gap-5 text-xl hidden sm:flex">
-            <Link target="_blank" href="https://linkedin.com/in/prashant7023">
-              <Icon icon="hugeicons:linkedin-01" />
-            </Link>
-            <Link target="_blank" href="https://github.com/prashant7023">
-              <Icon icon="hugeicons:github" />
-            </Link>
-            <Link target="_blank" href="https://x.com/prashantsh7023">
-              <Icon icon="akar-icons:x-fill" />
-            </Link>
-            <Link target="_blank" href="https://drive.google.com/file/d/1Po08783GPtKlS7djsyvHKCxxMqZsgc5y/view?usp=sharing">
-              <Icon icon="akar-icons:receipt" />
-            </Link>
-          </div>
+          <SocialLinks className="hidden md:flex" />
+
+          <button
+            ref={toggleRef}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMenuOpen((open) => !open)}
+            className="flex size-11 items-center justify-center rounded-xl text-2xl md:hidden"
+          >
+            {menuOpen ? <PiX aria-hidden /> : <PiList aria-hidden />}
+          </button>
+        </div>
+
+        <div
+          ref={menuRef}
+          id="mobile-menu"
+          className={`glass absolute inset-x-5 top-full mt-2 origin-top rounded-card p-3 transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transform-none sm:inset-x-8 md:hidden ${
+            menuOpen
+              ? "visible scale-100 opacity-100"
+              : "invisible scale-[0.97] opacity-0"
+          }`}
+        >
+          <nav aria-label="Mobile">
+            <ul className="flex flex-col gap-1 text-lg">{links}</ul>
+          </nav>
+          <SocialLinks className="mt-3 justify-between border-t border-white/15 px-1 pt-3" />
         </div>
       </div>
-
-      <AnimatePresence>
-        {menuOpen && <MobileMenu onMenuOpen={setMenuOpen} />}
-      </AnimatePresence>
-{/* 
-      <AnimatePresence>
-        {menuOpen && <MobileMenu onMenuOpen={setMenuOpen} />}
-      </AnimatePresence> */}
-    </>
+    </header>
   );
 }

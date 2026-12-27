@@ -1,90 +1,105 @@
-"use client";
-import { Icon } from "@iconify/react/dist/iconify.js";
 import Image from "next/image";
-import Link from "next/link";
-import React from "react";
-import Tag from "./Tag";
-
-// @ts-ignore
-import "intersection-observer";
-import { useInView } from "react-intersection-observer";
+import { PiArrowUpRight, PiGithubLogo } from "react-icons/pi";
+import type { Project } from "@/data/portfolio";
 
 export default function FolioCard({
-  title,
-  img,
-  gitLink,
-  liveLink,
-  about,
-  stack,
+  project,
+  featured = false,
 }: {
-  img: string;
-  title: string;
-  gitLink?: string;
-  liveLink: string;
-  about: string;
-  stack: string[];
+  project: Project;
+  featured?: boolean;
 }) {
-  const { ref, inView } = useInView({
-    threshold: 0.3,
-    rootMargin: "-100px 0px",
-    triggerOnce: true,
-  });
+  const { title, about, stack, img, output, liveLink, gitLink } = project;
 
   return (
-    <div
-      ref={ref}
-      className={` flex-col w-full rounded-[20px] std-backdrop-blur bg-gradient-to-r from-[#d9d9d91f] to-[#7373731f] grid grid-cols-1 items-start lg:grid-cols-12 xl:flex gap-5 xl:gap-10 p-4 xl:p-6 duration-700 ${
-        inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-12"
+    <article
+      className={`reveal group flex flex-col overflow-hidden rounded-card bg-surface ${
+        featured ? "md:col-span-2 lg:grid lg:grid-cols-[1.6fr_1fr]" : ""
       }`}
     >
-      <Image
-        src={img}
-        width={420}
-        height={700}
-        alt="work"
-        className="rounded-[10px] w-full lg:col-span-5"
-      />
-      <div className="flex flex-col gap-4 lg:col-span-7">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl sm:text-2xl xl:text-3xl font-bold">
-            {title}
-          </h2>
-          <div className="flex gap-3 md:gap-4 text-2xl sm:text-3xl xl:text-4xl">
-            <Link
-              href={liveLink}
-              className="rounded-full bg-icon-radial p-3 hover:bg-red"
-              target="_blank"
-              aria-label="View Github Repo"
-              data-blobity-radius="34"
-              data-blobity-magnetic="true"
-            >
-              <Icon icon="line-md:external-link-rounded" />
-            </Link>
-            <Link
-              href={`${gitLink ? gitLink : "#"}`}
-              className="rounded-full bg-icon-radial p-3"
-              target="_blank"
-              aria-label="View Live Demo"
-              data-blobity-radius="34"
-              data-blobity-magnetic="true"
-              {...(!gitLink && {
-                "data-blobity-tooltip": "Privately owned by Offset",
-              })}
-            >
-              <Icon
-                icon="mingcute:github-line"
-                className={`${!gitLink && "opacity-30"}`}
-              />
-            </Link>
-          </div>
-        </div>
-        <p className="text-base text-white/70">{about}</p>
-        <div className="flex gap-3 md:gap-4 flex-wrap">
-          {stack.map((tech, index) => (
-            <Tag key={index}>{tech}</Tag>
-          ))}
-        </div>
+      <div
+        className={`relative aspect-[16/9] overflow-hidden bg-raised ${
+          featured ? "lg:my-6 lg:ml-6 lg:aspect-video lg:self-center lg:rounded-xl" : ""
+        }`}
+      >
+        {img && (
+          <Image
+            src={img}
+            alt={`Screenshot of ${title}`}
+            fill
+            sizes={
+              featured
+                ? "(min-width: 1160px) 680px, (min-width: 1024px) 60vw, 92vw"
+                : "(min-width: 1160px) 540px, (min-width: 768px) 46vw, 92vw"
+            }
+            className="object-cover object-left-top transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
+          />
+        )}
+        {!img && output && (
+          <pre
+            aria-label={`Sample output from ${title}`}
+            className="h-full overflow-hidden p-5 font-mono text-[11px] leading-[1.45] text-sand sm:p-6 sm:text-[13px] md:text-[11px] lg:text-[13px]"
+          >
+            {output}
+          </pre>
+        )}
       </div>
-    </div>
+
+      <div
+        className={`flex flex-1 flex-col p-6 sm:p-7 ${
+          featured ? "lg:justify-center lg:p-9" : ""
+        }`}
+      >
+        <h3
+          className={`font-display font-bold leading-tight tracking-[-0.02em] ${
+            featured ? "text-2xl sm:text-3xl" : "text-2xl"
+          }`}
+        >
+          {title}
+        </h3>
+        <p className="mt-3 text-lg leading-relaxed text-muted">{about}</p>
+        <ul
+          aria-label="Built with"
+          className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 font-medium text-fg"
+        >
+          {stack.map((tech) => (
+            <li key={tech}>{tech}</li>
+          ))}
+        </ul>
+
+        {(liveLink || gitLink) && (
+          <div
+            className={`flex flex-wrap gap-x-7 gap-y-2 pt-6 ${
+              featured ? "" : "mt-auto"
+            }`}
+          >
+            {liveLink && (
+              <a
+                href={liveLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Visit ${title} (opens in a new tab)`}
+                className="link inline-flex items-center gap-1.5 py-2"
+              >
+                Visit site
+                <PiArrowUpRight aria-hidden className="text-lg" />
+              </a>
+            )}
+            {gitLink && (
+              <a
+                href={gitLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`View code for ${title} (opens in a new tab)`}
+                className="link inline-flex items-center gap-1.5 py-2"
+              >
+                View code
+                <PiGithubLogo aria-hidden className="text-lg" />
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
   );
 }
