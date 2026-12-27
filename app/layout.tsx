@@ -1,95 +1,74 @@
-import type { Metadata } from "next";
-import { Syne } from "next/font/google";
-import { Kumbh_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Kumbh_Sans, Syne } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import Header from "./components/header-section/Header";
 import { ViewProvider } from "@/contexts/ViewContext";
+import { profile } from "@/data/portfolio";
 
-const kumbhSans = Kumbh_Sans({ subsets: ["latin"] });
+const kumbh = Kumbh_Sans({ subsets: ["latin"], variable: "--font-kumbh" });
+const syne = Syne({ subsets: ["latin"], variable: "--font-syne" });
+
+const title = `${profile.name} | ${profile.role}`;
 
 export const metadata: Metadata = {
-  title: "Prashant Singh",
-  description:
-    "A Frontend Engineer passionate about crafting next-gen software. I drive growth by crafting user experiences that blend aesthetics with functionality through my design and development skills. I thrive on turning ideas into seamless digital solutions.",
+  metadataBase: new URL(profile.siteUrl),
+  title,
+  description: profile.description,
   keywords: [
-    "frontend",
-    "react",
-    "tech",
-    "creative developer",
-    "UI development",
-    "frontend engineer",
-    "backend engineer",
-    "deveops engineer",
-    "developer portfolio",
-    "creative development",
-    "software",
+    profile.name,
+    "full stack developer",
+    "backend developer",
     "software developer",
-    "software engineer",
-    "portfolio",
+    "competitive programmer",
+    "React",
+    "Next.js",
+    "developer portfolio",
   ],
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "Prashant Singh — Frontend Software Engineer",
-    description:
-      "Frontend Engineer at Bluechip Technologies, passionate about crafting next-gen software. I drive growth by crafting user experiences that blend aesthetics with functionality through my design and development skills. I thrive on turning ideas into seamless digital solutions.",
-    url: "https://www.prashant.me",
-    siteName: "www.prashantsh.me",
-    images: [
-      {
-        url: "",
-        width: 1200,
-        height: 630,
-        alt: "Prashant Singh — Frontend Software Engineer",
-      },
-      {
-        url: "",
-        width: 800,
-        height: 800,
-        alt: "Prashant Singh — Frontend Software Engineer",
-      },
-    ],
-    locale: "en-IN",
+    title,
+    description: profile.description,
+    url: "/",
+    siteName: profile.name,
+    locale: "en_IN",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Prashant Singh — Software Engineer",
-    description:
-      "Frontend Engineer at Bluechip Technologies, passionate about crafting next-gen software. I drive growth by crafting user experiences that blend aesthetics with functionality through my design and development skills. I thrive on turning ideas into seamless digital solutions.",
-    creator: "@prashant7023",
-    images: [""],
+    title,
+    description: profile.description,
+    creator: "@prashantsh7023",
   },
   robots: {
     index: true,
     follow: true,
-    nocache: false,
-    googleBot: {
-      index: true,
-      "max-image-preview": "large",
-    },
+    googleBot: { index: true, "max-image-preview": "large" },
   },
   category: "technology",
 };
 
+export const viewport: Viewport = { themeColor: "#07111a" };
+
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body
-        className={`${kumbhSans.className} max-w-[90%] xl:max-w-[1023px] w-full mx-auto overflow-x-hidden`}
-      >
-        <>
-          <ViewProvider>
-            <Header />
-            {children}
-          </ViewProvider>
-          <Analytics />
-          <SpeedInsights />
-        </>
+      <body className={`${kumbh.variable} ${syne.variable} font-sans`}>
+        <a
+          href="#main"
+          className="btn fixed left-4 top-4 z-50 -translate-y-24 focus-visible:translate-y-0"
+        >
+          Skip to content
+        </a>
+        <ViewProvider>
+          <Header />
+          {children}
+        </ViewProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

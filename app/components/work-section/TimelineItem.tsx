@@ -1,74 +1,29 @@
-"use client";
 import Image from "next/image";
-import React from "react";
-import styles from "./TimelineItem.module.css";
+import type { Job } from "@/data/portfolio";
 
-// @ts-ignore
-import "intersection-observer";
-import { useInView } from "react-intersection-observer";
-
-export default function TimelineItem({
-  companyImg,
-  jobTitle,
-  company,
-  jobType,
-  duration,
-  stuffIDid,
-}: {
-  companyImg: string;
-  jobTitle: string;
-  company: string;
-  jobType: string;
-  duration: string;
-  stuffIDid: string[];
-}) {
-  const { ref, inView } = useInView({
-    threshold: 0.1,
-    rootMargin: "-60px 0px",
-    triggerOnce: true,
-  });
-
+export default function TimelineItem({ job }: { job: Job }) {
   return (
-    <div
-      ref={ref}
-      className={`flex items-start gap-4 relative duration-1000 ${
-        inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-16"
-      }`}
-    >
+    <li className="relative grid gap-x-10 gap-y-4 pl-20 md:grid-cols-[1fr_1.4fr] md:pl-24">
       <Image
-        src="/position-icon.svg"
-        width={24}
-        height={24}
-        alt="current"
-        className="absolute -translate-x-[29px] sm:-translate-x-8 left-0"
+        src={job.logo}
+        width={56}
+        height={56}
+        alt=""
+        className="absolute left-0 top-0 size-14 rounded-xl bg-white object-contain outline outline-8 outline-ink"
       />
-
-      <div className="grid grid-cols-5 sm:flex items-start gap-4 pl-4">
-        <Image
-          src={companyImg}
-          width={70}
-          height={70}
-          alt="company-image"
-          className="col-span-1 rounded-md"
-        />
-
-        {/* ALL THE TEXT*/}
-        <div className={`${styles.timeline} col-span-4`}>
-          <div className="leading-tight">
-            <h1 className="text-2xl sm:text-[2rem] font-bold">{jobTitle}</h1>
-            <p className="text-base sm:text-lg font-bold my-2 sm:my-3">
-              {company} | {jobType}
-            </p>
-          </div>
-          <p className="text-base sm:text-lg text-white/60 my-3">{duration}</p>
-
-          <ul>
-            {stuffIDid.map((stuff, index) => (
-              <li key={index}>{stuff}</li>
-            ))}
-          </ul>
-        </div>
+      <div>
+        <h3 className="font-display text-2xl font-bold leading-tight tracking-[-0.02em]">
+          {job.title}
+        </h3>
+        <p className="mt-2 text-lg font-semibold">{job.company}</p>
+        <p className="text-muted">{job.type}</p>
+        <p className="mt-1 tabular-nums text-muted">{job.duration}</p>
       </div>
-    </div>
+      <ul className="flex max-w-[60ch] list-disc flex-col gap-3 pl-5 text-lg leading-relaxed text-muted marker:text-sand">
+        {job.points.map((point) => (
+          <li key={point}>{point}</li>
+        ))}
+      </ul>
+    </li>
   );
 }

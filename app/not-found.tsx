@@ -1,32 +1,22 @@
-// "use client";
-import Link from "next/link";
-import { Syne } from "next/font/google";
 import Image from "next/image";
-import { useView } from "@/contexts/ViewContext";
-import { useEffect } from "react";
+import Link from "next/link";
 
-const syne = Syne({ subsets: ["latin"] });
-
-function NotFound() {
-
+export default function NotFound() {
   return (
-    <main className="text-center space-y-6">
-      <div className="grid grid-cols-20 md:flex gap-1 md:gap-4 pt-[40vh] pb-10 justify-center w-full text-center">
-        <h1 className="text-xl col-span-17 md:text-7xl font-bold text-center">
-          Page not found
-        </h1>
-        <div className="relative col-span-3">
-          <Image className="w-fit" src="/pnf.svg" fill alt="remorse" />
-        </div>
+    <main
+      id="main"
+      className="shell flex min-h-[100dvh] flex-col items-start justify-center gap-8"
+    >
+      <div className="flex items-center gap-5">
+        <h1 className="section-title">Page not found</h1>
+        <Image src="/pnf.svg" width={64} height={64} alt="" />
       </div>
-      <Link
-        href="/"
-        className={`text-2xl font-semibold px-3 py-2 uppercase ${syne.className} hover:bg-white hover:text-[#08233b] duration-300 rounded-xl border-2 border-white leading-none`}
-      >
-        Come back home
+      <p className="max-w-[45ch] text-lg text-muted">
+        This page doesn&apos;t exist or has moved.
+      </p>
+      <Link href="/" className="btn">
+        Back to home
       </Link>
     </main>
   );
 }
-
-export default NotFound;
