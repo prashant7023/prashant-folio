@@ -137,6 +137,14 @@
     box-shadow: inset 0 8px 14px -8px rgb(0 0 0 / 0.5);
   }
 
+  /* Chrome paints autofilled fields light blue and won't let that colour be
+     overridden, so delay it for hours and keep the glass instead. */
+  .field:autofill {
+    transition: background-color 0s 99999s;
+    -webkit-text-fill-color: theme("colors.fg");
+    caret-color: theme("colors.fg");
+  }
+
   .field[aria-invalid="true"]:not(:focus-visible) {
     @apply outline outline-2 outline-offset-0 outline-red-400;
   }
@@ -151,7 +159,7 @@
 }
 
 .custom-toast {
-  @apply !bg-raised font-sans;
+  @apply !bg-raised !font-sans;
 }
 
 .custom-toast .Toastify__progress-bar {
